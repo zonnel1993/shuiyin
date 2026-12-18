@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#0b0b0d">
+  <meta name="description" content="水印打卡 H5：时间显秒、经纬度、位置名称、工时、序号，支持 10 张连拍拼图。">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="水印打卡">
+  <title>水印打卡 · H5</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <!-- SVG icon sprite -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="i-camera" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M9 2 7.17 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3.17L15 2H9Zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10Zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/>
+    </symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58ZM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2Z"/>
+    </symbol>
+    <symbol id="i-flash" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M7 2v11h3v9l7-12h-4l4-8H7Z"/>
+    </symbol>
+    <symbol id="i-switch" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M12 6V9l4-4-4-4v3C7.58 4 4 7.58 4 12c0 1.57.46 3.03 1.24 4.26L6.7 14.8A7 7 0 0 1 6 12c0-3.31 2.69-6 6-6Zm6.76 1.74L17.3 9.2A7 7 0 0 1 18 12c0 3.31-2.69 6-6 6v-3l-4 4 4 4v-3c4.42 0 8-3.58 8-8 0-1.57-.46-3.03-1.24-4.26Z"/>
+    </symbol>
+    <symbol id="i-gallery" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2ZM8.5 13.5 11 16.51 14.5 12l4.5 6H5l3.5-4.5Z"/>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M18.3 5.71 12 12l6.3 6.29-1.41 1.42L10.59 13.4 4.3 19.71 2.88 18.3 9.17 12 2.88 5.71 4.3 4.29l6.29 6.3 6.3-6.3 1.41 1.42Z"/>
+    </symbol>
+    <symbol id="i-download" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M5 20h14v-2H5v2ZM19 9h-4V3H9v6H5l7 7 7-7Z"/>
+    </symbol>
+    <symbol id="i-share" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11A2.99 2.99 0 1 0 15 5c0 .24.04.47.09.7L8.04 9.81A3 3 0 1 0 8.04 14.2l7.12 4.16c-.05.21-.08.43-.08.66 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.94-2.92-2.94Z"/>
+    </symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12ZM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4Z"/>
+    </symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17Z"/>
+    </symbol>
+  </svg>
+
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">水</div>
+        <div class="brand-text">
+          <h1>水印打卡 <span class="tag">H5</span></h1>
+          <p id="subtitle">工时 00:00:00 · 定位中…</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="workBtn" type="button" class="work-btn" title="开始或结束工作计时">上班</button>
+        <button id="torchBtn" type="button" class="icon-btn" aria-label="补光" title="补光"> 
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-flash"></use></svg>
+        </button>
+        <button id="settingsBtn" type="button" class="icon-btn" aria-label="设置" title="设置">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-settings"></use></svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="stage" class="stage">
+      <section id="cameraFrame" class="camera-frame" aria-label="相机取景框">
+        <video id="video" playsinline muted autoplay></video>
+        <canvas id="previewCanvas" aria-hidden="true"></canvas>
+
+        <div id="overlay" class="camera-overlay">
+          <div class="overlay-inner">
+            <div class="overlay-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-camera"></use></svg>
+            </div>
+            <h2 id="overlayTitle">开启水印相机</h2>
+            <p id="overlayText">需要相机和定位权限。照片只在本机处理，不会上传。</p>
+            <button id="startBtn" type="button" class="btn primary">开启相机并定位</button>
+            <button id="importBtn" type="button" class="btn ghost small">从相册选择照片</button>
+            <p id="overlayTip" class="overlay-tip">相机需在 HTTPS 或 localhost 下使用。</p>
+          </div>
+        </div>
+
+        <div id="burstBadge" class="burst-badge hidden" aria-live="polite">连拍中 <b id="burstBadgeText">0/10</b></div>
+      </section>
+    </main>
+
+    <footer class="controls">
+      <div class="control-top">
+        <div class="segmented" id="modeGroup" role="group" aria-label="拍摄模式">
+          <button type="button" data-mode="single" class="active">单拍</button>
+          <button type="button" data-mode="collage">拼拍 10 连拍</button>
+        </div>
+        <div id="seqLabel" class="seq">下一张 NO.0001</div>
+      </div>
+
+      <div class="shutter-row">
+        <button id="galleryBtn" type="button" class="thumb-btn" aria-label="本地相册" title="本地相册">
+          <img id="latestThumb" alt="">
+          <span id="thumbPlaceholder" class="thumb-placeholder">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gallery"></use></svg>
+          </span>
+        </button>
+        <button id="shutterBtn" type="button" class="shutter" aria-label="拍照">
+          <span class="shutter-inner"></span>
+        </button>
+        <button id="switchBtn" type="button" class="round-btn" aria-label="切换摄像头" title="切换摄像头">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-switch"></use></svg>
+        </button>
+      </div>
+
+      <p id="hint" class="hint">轻触快门 · 照片自动添加水印</p>
+      <div id="burstPanel" class="burst-panel hidden">
+        <div class="burst-meta">
+          <span id="burstText">连拍中 0/10</span>
+          <span>再按快门可取消</span>
+        </div>
+        <div class="progress"><i id="burstBar"></i></div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- 预览 / 保存 -->
+  <div id="previewModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+    <div class="modal-backdrop" data-close="preview"></div>
+    <div class="modal-card preview-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="previewTitle">水印照片</h2>
+          <p id="previewSub" class="modal-sub">确认水印清晰后保存到手机</p>
+        </div>
+        <button id="previewCloseBtn" type="button" class="icon-btn" aria-label="关闭预览">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"></use></svg>
+        </button>
+      </div>
+      <div class="preview-media">
+        <img id="previewImg" alt="水印照片预览">
+      </div>
+      <p class="preview-tip">拍摄完成即记录序号并存入本地相册；点“保存图片”下载，或点“分享”导出到手机相册，也可长按图片保存。</p>
+      <div id="previewMeta" class="preview-meta"></div>
+      <div class="modal-actions">
+        <button id="saveBtn" type="button" class="btn primary">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"></use></svg>
+          <span class="btn-label">保存图片</span>
+        </button>
+        <button id="shareBtn" type="button" class="btn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-share"></use></svg>
+          <span class="btn-label">分享</span>
+        </button>
+      </div>
+      <button id="continueBtn" type="button" class="btn ghost">继续拍摄</button>
+    </div>
+  </div>
+
+  <!-- 本地相册 -->
+  <div id="galleryModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="galleryTitle">
+    <div class="modal-backdrop" data-close="gallery"></div>
+    <div class="modal-card gallery-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="galleryTitle">本地相册</h2>
+          <p class="modal-sub">仅保存在当前浏览器，清理浏览器数据会丢失；请及时保存到手机</p>
+        </div>
+        <button id="galleryCloseBtn" type="button" class="icon-btn" aria-label="关闭相册">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"></use></svg>
+        </button>
+      </div>
+      <div id="galleryGrid" class="gallery-grid"></div>
+      <div id="galleryEmpty" class="empty hidden">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gallery"></use></svg>
+        <p>还没有保存的照片<br><small>拍摄后用“保存图片”或“分享”保存</small></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 相册大图 -->
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="照片大图">
+    <img id="lightboxImg" alt="照片大图">
+    <div class="lightbox-bar">
+      <button id="lightboxDownloadBtn" type="button" class="btn primary">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"></use></svg>下载
+      </button>
+      <button id="lightboxDeleteBtn" type="button" class="btn danger">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-trash"></use></svg>
+        <span class="btn-label">删除</span>
+      </button>
+      <button id="lightboxCloseBtn" type="button" class="btn ghost">关闭</button>
+    </div>
+  </div>
+
+  <!-- 设置 -->
+  <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-backdrop" data-close="settings"></div>
+    <div class="modal-card settings-card">
+      <div class="modal-head">
+        <h2 id="settingsTitle">设置</h2>
+        <button id="settingsCloseBtn" type="button" class="icon-btn" aria-label="关闭设置">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"></use></svg>
+        </button>
+      </div>
+      <div class="settings-body">
+        <section>
+          <h3>拼拍排版</h3>
+          <div class="layout-options" id="layoutOptions">
+            <label class="layout-option">
+              <input type="radio" name="layout" value="grid4">
+              <span><b>4 列方形</b><em>4 + 4 + 2 · 默认</em></span>
+            </label>
+            <label class="layout-option">
+              <input type="radio" name="layout" value="grid3">
+              <span><b>3 列海报</b><em>3 + 3 + 3 + 1</em></span>
+            </label>
+            <label class="layout-option">
+              <input type="radio" name="layout" value="wide5">
+              <span><b>5×2 横版</b><em>5 + 5</em></span>
+            </label>
+            <label class="layout-option">
+              <input type="radio" name="layout" value="tall2">
+              <span><b>2 列长图</b><em>2 × 5</em></span>
+            </label>
+          </div>
+          <p class="field-hint">拼拍会连续抓拍 10 张后按此排版合成。</p>
+        </section>
+
+        <section>
+          <h3>水印内容</h3>
+          <label class="switch-row">
+            <span>显示海拔</span>
+            <input id="altitudeSwitch" type="checkbox" class="switch">
+          </label>
+          <label class="field-label" for="manualLocation">自定义位置名称（留空自动识别）</label>
+          <input id="manualLocation" class="text-input" type="text" maxlength="40" placeholder="例如：佛山市三水区·汇信华府" autocomplete="off">
+          <p class="field-hint">浏览器无法解析精细地名时可填写，填写后覆盖自动识别结果。</p>
+        </section>
+
+        <section>
+          <h3>数据</h3>
+          <button id="resetSeqBtn" type="button" class="row-btn"><span>重置拍摄序号</span><b>重置</b></button>
+          <button id="resetClockBtn" type="button" class="row-btn"><span>工时清零</span><b>清零</b></button>
+          <button id="importSettingsBtn" type="button" class="row-btn"><span>从相册选择照片</span><b>导入</b></button>
+          <button id="clearGalleryBtn" type="button" class="row-btn"><span>清空本地相册</span><b>清空</b></button>
+        </section>
+
+        <section>
+          <h3>定位</h3>
+          <div class="info-row"><span>定位权限</span><b id="locationPermText">未知</b></div>
+          <button id="retryLocationBtn" type="button" class="row-btn"><span>重新获取定位</span><b>重试</b></button>
+        </section>
+
+        <section>
+          <h3>应用</h3>
+          <button id="installBtn" type="button" class="btn primary hidden">安装到桌面</button>
+          <p class="field-hint">版本 1.0 · H5 / PWA<br>位置名称由 BigDataCloud 与 © OpenStreetMap contributors 提供，可手动覆盖。<br>相机需 HTTPS 或 localhost；照片不会上传。</p>
+        </section>
+      </div>
+      <button id="settingsDoneBtn" type="button" class="btn primary">完成</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <input id="fileInput" type="file" accept="image/*" multiple hidden>
+
+  <script src="assets/watermark.js" defer></script>
+  <script src="assets/app.js" defer></script>
+</body>
+</html>
